@@ -42,6 +42,8 @@ import {
 import { extractScenes, extractCharacters, calculatePageEstimate } from '../lib/screenplayUtils';
 import { ActorHighlightToggle } from './character_bible/ActorHighlightToggle';
 import { PastelSwatchPicker } from './character_bible/PastelSwatchPicker';
+import { QuickAddCharacterInput } from './character_bible/QuickAddCharacterInput';
+import { addCharacterToScript } from './character_bible/characterAddHelper';
 import { getCharacterHighlightColor } from '../lib/actorHighlighting';
 import { PreProductionDocButton } from './navigator/PreProductionDocButton';
 import { StoryArcTabContent } from './navigator/StoryArcTabContent';
@@ -158,7 +160,7 @@ export const NavigatorSidePanel: React.FC<NavigatorSidePanelProps> = ({
   const [tempActorNotes, setTempActorNotes] = useState('');
 
   const scenes = useMemo(() => extractScenes(debouncedScript.elements), [debouncedScript.elements]);
-  const characters = useMemo(() => extractCharacters(debouncedScript.elements), [debouncedScript.elements]);
+  const characters = useMemo(() => extractCharacters(debouncedScript.elements, script.characterBibles), [debouncedScript.elements, script.characterBibles]);
   const pageStats = useMemo(() => calculatePageEstimate(debouncedScript.elements), [debouncedScript.elements]);
 
   // Target length & pacing
@@ -198,6 +200,13 @@ export const NavigatorSidePanel: React.FC<NavigatorSidePanelProps> = ({
     setTempMotivation(existing?.coreMotivation || '');
     setTempVisual(existing?.visualDescription || '');
     setTempActorNotes(existing?.actorNotes || '');
+  };
+
+  const handleAddPlannedCharacter = (rawName: string) => {
+    const res = addCharacterToScript(script, rawName);
+    if (!res) return;
+    if (res.updated !== script) onChangeScript(res.updated);
+    handleOpenCharacterEdit(res.name);
   };
 
   const handleUpdateCharacterField = (field: string, value: string) => {
@@ -960,9 +969,19 @@ export const NavigatorSidePanel: React.FC<NavigatorSidePanelProps> = ({
                 </div>
               ) : (
                 <div className="space-y-2">
+                  <div className="px-1 pb-1">
+                    <QuickAddCharacterInput
+                      onAdd={handleAddPlannedCharacter}
+                      label="+ Add character"
+                      linkClassName="text-xs font-bold flex items-center gap-1 cursor-pointer hover:underline"
+                      linkStyle={{ color: themeConfig?.accentText || '#fbbf24' }}
+                      inputStyle={mt.inputStyle}
+                      btnStyle={mt.primaryBtnStyle}
+                    />
+                  </div>
                   {characters.length === 0 ? (
                     <div className="text-center py-8 opacity-65 italic">
-                      No character dialogue lines detected yet. Add CHARACTER elements to begin.
+                      No characters yet. Add one above or write CHARACTER lines in the script.
                     </div>
                   ) : (
                     characters.map((char) => {
@@ -1291,9 +1310,9 @@ export const NavigatorSidePanel: React.FC<NavigatorSidePanelProps> = ({
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
-                  <span>Character Bible & Show-Don't-Tell Studio</span>
+                  <span>Character Bible Studio</span>
                   <span className="text-xs px-2.5 py-0.5 rounded-full border font-mono" style={{ ...mt.cardStyle, ...mt.accentStyle }}>
-                    {characters.length} Detected
+                    {characters.length} {characters.length === 1 ? 'Character' : 'Characters'}
                   </span>
                 </h2>
                 <p className="text-xs" style={mt.mutedStyle}>
@@ -1363,6 +1382,17 @@ export const NavigatorSidePanel: React.FC<NavigatorSidePanelProps> = ({
                     </div>
                   );
                 })}
+              </div>
+
+              <div className="pt-3 mt-2 border-t shrink-0" style={mt.borderStyle}>
+                <QuickAddCharacterInput
+                  onAdd={handleAddPlannedCharacter}
+                  label="+ Add character"
+                  linkClassName="text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:underline"
+                  linkStyle={mt.accentStyle}
+                  inputStyle={mt.inputStyle}
+                  btnStyle={mt.primaryBtnStyle}
+                />
               </div>
             </div>
 

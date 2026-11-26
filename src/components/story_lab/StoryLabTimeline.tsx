@@ -18,11 +18,11 @@ interface StoryLabTimelineProps {
   onSelectHeroBeat?: (trackId: string, stageIdx: number) => void;
   onAddTimelineBeat?: (percentX: number, trackId: string) => void;
   onUpdateCharacterArcs?: (arcs: Record<string, CharacterFortuneNode[]>) => void;
+  onAddCharacter?: (name: string) => void;
 }
 
 function getCoords(e: React.MouseEvent, el: HTMLDivElement) {
-  const r = el.getBoundingClientRect();
-  const maxD = Math.max(1, r.height / 2 - 28);
+  const r = el.getBoundingClientRect(), maxD = Math.max(1, r.height / 2 - 28);
   const percentX = Math.max(3, Math.min(97, ((e.clientX - r.left) / r.width) * 100));
   const fortune = Math.max(-100, Math.min(100, Math.round(((r.height / 2 - (e.clientY - r.top)) / maxD) * 100)));
   return { percentX, fortune };
@@ -30,7 +30,7 @@ function getCoords(e: React.MouseEvent, el: HTMLDivElement) {
 
 export const StoryLabTimeline: React.FC<StoryLabTimelineProps> = ({
   targetMinutes, estimatedMinutes, cards = [], subPlots = [], script, scenes = [],
-  isHeroJourneyOpen = false, onSelectHeroBeat, onAddTimelineBeat, onUpdateCharacterArcs,
+  isHeroJourneyOpen = false, onSelectHeroBeat, onAddTimelineBeat, onUpdateCharacterArcs, onAddCharacter,
 }) => {
   const [showAllPlots, setShowAllPlots] = useState(true);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; percentX: number; fortune: number } | null>(null);
@@ -39,11 +39,10 @@ export const StoryLabTimeline: React.FC<StoryLabTimelineProps> = ({
 
   const pacing = calculateSafePacing(targetMinutes, estimatedMinutes);
   const actProgressPct = Math.min(100, Math.round((pacing.estimatedMinutes / pacing.targetMinutes) * 100));
-  const cf = useCharacterFortuneState(script, scenes, onUpdateCharacterArcs);
+  const cf = useCharacterFortuneState(script, scenes, onUpdateCharacterArcs, onAddCharacter);
   const wallStickits = buildWallStickits(cards, subPlots, script?.storyArc?.heroJourney, isHeroJourneyOpen, showAllPlots, pacing.targetMinutes);
 
   const endDrag = () => { if (activeDragNode) { setActiveDragNode(null); cf.handleCommitDrag(); } };
-
   const handleContextMenu = (e: React.MouseEvent) => {
     if (!canvasRef.current) return;
     e.preventDefault();
@@ -63,7 +62,7 @@ export const StoryLabTimeline: React.FC<StoryLabTimelineProps> = ({
             <button type="button" onClick={() => setShowAllPlots(false)} className={`px-2 py-1 rounded-md transition cursor-pointer ${!showAllPlots ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}>Main Only</button>
             <button type="button" onClick={() => setShowAllPlots(true)} className={`px-2 py-1 rounded-md transition cursor-pointer ${showAllPlots ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`}>All Plots</button>
           </div>
-          <CharacterFortuneDropdown characters={cf.characters} selectedIds={cf.selectedIds} onToggleCharacter={cf.handleToggleCharacter} onSelectAll={cf.handleSelectAll} />
+          <CharacterFortuneDropdown characters={cf.characters} selectedIds={cf.selectedIds} onToggleCharacter={cf.handleToggleCharacter} onSelectAll={cf.handleSelectAll} onAddCharacter={cf.handleAddCharacter} />
           <span className="font-mono text-slate-500 text-[11px] tabular-nums">Est: <strong className="text-slate-900">{pacing.estimatedMinutes}m</strong> / {pacing.targetMinutes}m ({actProgressPct}%)</span>
         </div>
       </div>

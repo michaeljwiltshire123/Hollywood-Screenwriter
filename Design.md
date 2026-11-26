@@ -7,8 +7,10 @@
 - `src/components/header/ScriptTitleEditor.tsx`: Legacy screenplay title display and click-to-edit component (currently omitted from Header to keep header controls compact).
 - `src/components/header/PomodoroWidget.tsx`: Pomodoro break game trigger, countdown timer, and settings menu.
 - `src/components/header/ExportMenu.tsx`: Export dropdown providing pure PDF document generation, Word Docx, .screenplay project outputs, and direct script printing.
+- `src/lib/exportBranding.ts`: Shared export brand constants (`Written in Screenwriter Pro`) and `.screenplay` project metadata helper.
 - `src/lib/pdf/exportScreenplayPdf.ts`: Pure vector text PDF screenplay compiler generating letter-format industry-standard documents with title page and running headers.
-- `src/lib/pdf/pdfTitlePage.ts`: Title page formatting engine rendering centered title block, author credentials, contact, date, and draft colour.
+- `src/lib/pdf/pdfBranding.ts`: PDF document metadata properties, `6pt` `#CCCCCC` title-page micro-footer, and subtle final-page end-note renderer.
+- `src/lib/pdf/pdfTitlePage.ts`: Title page formatting engine rendering centered title block, author credentials, contact, date, draft colour, and cover micro-footer.
 - `src/lib/pdf/pdfElementRenderer.ts`: Screenplay element formatting rules, margin offsets, uppercase transforms, and orphan prevention rules.
 - `src/lib/printScript.ts`: Direct script printing trigger compiling and printing isolated screenplay documents without app buttons.
 - `src/lib/print/printScriptDocument.ts`: Standalone in-place printing pipeline ensuring crisp, reliable printer dispatch without opening new tabs.
@@ -39,13 +41,14 @@
 - `src/components/FormatShortcutsHelp.tsx`: Hoverable and focusable keyboard guide (`[i]`) detailing Tab cycling and browser-safe Shift+Alt shortcuts.
 - `src/lib/screenplayShortcuts.ts`: Centralised shortcut definitions and browser-safe keyboard event resolver (Shift+Alt+Letter, Alt+1..8).
 - `src/components/SluglineAutocomplete.tsx`: Minimalist light-mode floating autocomplete dropdown for Scene Headings (prefixes, locations, times of day).
-- `src/components/CharacterAutocomplete.tsx`: Minimalist light-mode floating autocomplete dropdown for character name suggestions.
+- `src/components/CharacterAutocomplete.tsx`: Minimalist light-mode floating autocomplete dropdown for character name suggestions (including planned characters from `characterBibles`).
+- `src/lib/screenplayUtils.ts`: Screenplay element parser and `extractCharacters(elements, characterBibles?)` merging script cast with planned characters not yet in script lines.
 - `src/lib/sluglinePredictor.ts`: Modular index re-exporting slugline parser, suggestion engine, and ghost text calculator.
 - `src/lib/slugline/sluglineConstants.ts`: Standard slugline prefixes, common locations, and time of day sets with completion guard.
 - `src/lib/slugline/sluglineParser.ts`: Slugline prefix, location, and hyphen separator parsing.
 - `src/lib/slugline/sluglineSuggestions.ts`: Contextual prefix, location, and time of day suggestion calculator.
 - `src/lib/slugline/sluglineGhostText.ts`: Smart compose inline ghost text suggestion generator.
-- `src/components/NavigatorSidePanel.tsx`: Scenes, shots, arcs, story bibles, and statistics drawer. Includes sticky non-overlapping fullscreen controls positioned cleanly with dual-header clearance (top-28) below both the main header and formatting toolbar.
+- `src/components/NavigatorSidePanel.tsx`: Scenes, shots, arcs, Character Bible Studio, and statistics drawer with unified `+ Add character` creation synced to `script.characterBibles` and sticky fullscreen controls (`top-28`).
 - `src/utils/sparkEngine.ts`: Zero-AI weighted 8-category Spark Engine coordinating category selection, 0-character filtering, 5%-capped state-aware nudges, and token replacement (<100 lines).
 - `src/utils/sparks/`:
   * `sparkContext.ts`: Core-cast selector (min 5% dialogue share for developed scripts, neutral fallback for solo characters), rotating 24-prop bank, and feature state checks (<100 lines).
@@ -85,6 +88,8 @@
 - `src/components/character_bible/ActorHighlightToggle.tsx`: Compact Actor Highlight toggle button featuring green (active) and purple (inactive) border highlights.
 - `src/components/character_bible/PastelSwatchPicker.tsx`: Single interactive circle swatch button triggering the colour palette popover.
 - `src/components/character_bible/ColorPalettePopover.tsx`: 12-pastel colour palette popover with custom colour picker input and outside-click dismissal.
+- `src/components/character_bible/characterAddHelper.ts`: Character name normaliser and safe updater storing planned characters in `script.characterBibles` without overwriting existing entries.
+- `src/components/character_bible/QuickAddCharacterInput.tsx`: Reusable unobtrusive `+ Add character` link and inline autofocus input used across G-I Characters dropdown and Character Bible Studio.
 - `src/lib/pdf/pdfDialogueHighlighter.ts`: Vector PDF hand-drawn chisel highlighter polygon engine with uneven waviness, angled chisel cuts, human tilt, and paper fibre bleed.
 - `src/components/production/CallSheetTab.tsx`: Unified Shoot Schedule combining V3 administrative header, V4 interactive spreadsheet grid, multi-select batch controls, and re-themed Gantt chart.
 - `src/components/production/shoot_schedule/`: Modular Shoot Schedule architecture (<100 lines per file):
@@ -182,11 +187,11 @@
   * `StoryLabPlotpointsDeck.tsx`: Light-themed 3-card plot points deck replacing the card in pristine white paper styling with clean Collapse button.
   * `characterFortuneTypes.ts`: Type definitions for Kurt Vonnegut G-I character fortune axis and timeline tag points.
   * `characterExtractor.ts`: Character extractor harvesting cast from script elements, character bibles, and scenes with distinct colour palettes.
-  * `CharacterFortuneDropdown.tsx`: Multi-select character dropdown enabling writers to plot and compare protagonist vs antagonist trajectories.
+  * `CharacterFortuneDropdown.tsx`: Multi-select character dropdown with bottom `+ Add character` quick input enabling writers to add, plot, and compare protagonist vs antagonist trajectories before drafting script lines.
   * `StoryLabTimelineTrack.tsx`: Baseline timeline track rendering Act I/II/Midpoint/III/Climax milestones and +Good / -Ill Fortune guidelines.
   * `StoryLabGiCurveSvg.tsx`: Smooth Catmull-Rom/Bezier spline SVG generator rendering thin coloured character fortune curves left-to-right across freeform nodes.
   * `StoryLabGiTagsLayer.tsx`: Plain unnumbered circular fortune nodes supporting 2D click-drag positioning, click selection, and keyboard/button deletion.
-  * `useCharacterFortuneState.ts`: Custom hook managing multi-character 5-node default arcs, 2D node dragging, right-click insertion, and node deletion persisted on the script.
+  * `useCharacterFortuneState.ts`: Custom hook managing multi-character 5-node default arcs, instant quick-add auto-selection, 2D node dragging, right-click insertion, and node deletion persisted on the script.
   * `StoryLabGrid.tsx`: Responsive grid and pyramid layout router.
   * `StoryLabModal.tsx`: Fullscreen `#FDFBF7` workspace portal rendered via `createPortal` to `document.body` with `z-[100]` to avoid parent stacking context and header overlap.
   * `StoryLabWorkspaceBody.tsx`: Main workspace container coordinating Header, Timeline, Action Bar, and Grid/Hero's Journey views.

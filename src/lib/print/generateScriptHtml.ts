@@ -1,5 +1,6 @@
 import { ScreenplayDocument, ScreenplayElement } from '../../types';
 import { PRINT_SCREENPLAY_CSS } from './printStyles';
+import { APP_ATTRIBUTION_TEXT } from '../exportBranding';
 
 function escapeHtml(str: string): string {
   return str
@@ -47,12 +48,16 @@ export function generateScriptHtml(script: ScreenplayDocument): string {
   const date = escapeHtml(tp?.date || '');
   const draftColor = escapeHtml(tp?.draftColor || 'White Draft');
 
+  const visibleElements = script.elements.filter((el) => el.content || el.type === 'SCENE HEADING');
+  const lastElement = visibleElements[visibleElements.length - 1];
+  const endNoteClass = lastElement?.type === 'TRANSITION' ? 'script-end-note script-end-note--right' : 'script-end-note';
   const elementsHtml = script.elements.map(renderElementHtml).join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="generator" content="${APP_ATTRIBUTION_TEXT}" />
   <title>${title}</title>
   <style>${PRINT_SCREENPLAY_CSS}</style>
 </head>
@@ -64,16 +69,20 @@ export function generateScriptHtml(script: ScreenplayDocument): string {
       ${author ? `<div class="title-author">${author}</div>` : ''}
       ${source ? `<div class="title-source">${source}</div>` : ''}
     </div>
-    <div class="title-page-bottom">
-      <div class="title-contact">${contact}</div>
-      <div class="title-meta-right">
-        ${date ? `<div>${date}</div>` : ''}
-        ${draftColor ? `<div>${draftColor}</div>` : ''}
+    <div class="title-page-footer-block">
+      <div class="title-page-bottom">
+        <div class="title-contact">${contact}</div>
+        <div class="title-meta-right">
+          ${date ? `<div>${date}</div>` : ''}
+          ${draftColor ? `<div>${draftColor}</div>` : ''}
+        </div>
       </div>
+      <div class="title-micro-footer">${APP_ATTRIBUTION_TEXT}</div>
     </div>
   </div>
   <div class="script-body">
     ${elementsHtml}
+    <div class="${endNoteClass}">${APP_ATTRIBUTION_TEXT}</div>
   </div>
 </body>
 </html>`;

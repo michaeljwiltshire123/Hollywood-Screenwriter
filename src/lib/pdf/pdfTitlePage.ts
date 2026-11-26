@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { TitlePage } from '../../types';
+import { renderPdfTitleMicroFooter } from './pdfBranding';
 
 /**
  * Renders an industry-standard screenplay Title Page on the first page of the PDF
@@ -53,4 +54,6 @@ export function renderPdfTitlePage(doc: jsPDF, titlePage: TitlePage, fallbackTit
   if (draftColor) {
     doc.text(draftColor, 504, bottomY, { align: 'right' });
   }
+
+  renderPdfTitleMicroFooter(doc);
 }

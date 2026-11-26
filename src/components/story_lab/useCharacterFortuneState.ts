@@ -12,7 +12,8 @@ function makeInitialNodes(charId: string, offsetFortune: number): CharacterFortu
 export function useCharacterFortuneState(
   script?: ScreenplayDocument,
   scenes: SceneInfo[] = [],
-  onUpdateCharacterArcs?: (arcs: Record<string, CharacterFortuneNode[]>) => void
+  onUpdateCharacterArcs?: (arcs: Record<string, CharacterFortuneNode[]>) => void,
+  onAddCharacter?: (name: string) => void
 ) {
   const characters = useMemo(() => extractScriptCharacters(script, scenes), [script, scenes]);
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
@@ -36,6 +37,14 @@ export function useCharacterFortuneState(
   const handleToggleCharacter = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
     if (selectedNode?.charId === id) setSelectedNode(null);
+  };
+
+  const handleAddCharacter = (rawName: string) => {
+    const clean = rawName.trim().toUpperCase().replace(/\s*\(.*?\)\s*/g, '').trim();
+    if (!clean) return;
+    onAddCharacter?.(clean);
+    setSelectedIds((prev) => (prev.includes(clean) ? prev : [...prev, clean]));
+    setActiveCharId(clean);
   };
 
   const handleSelectAll = () => {
@@ -84,7 +93,7 @@ export function useCharacterFortuneState(
   return {
     characters, selectedIds, activeCharId, selectedNode, characterPointsMap,
     allTagPoints: useMemo(() => Object.values(characterPointsMap).flat(), [characterPointsMap]),
-    setSelectedNode, setActiveCharId, handleToggleCharacter, handleSelectAll,
+    setSelectedNode, setActiveCharId, handleToggleCharacter, handleSelectAll, handleAddCharacter,
     handleMoveNode, handleCommitDrag: () => onUpdateCharacterArcs?.(draftArcs), handleAddFortuneNode, handleDeleteNode,
   };
 }

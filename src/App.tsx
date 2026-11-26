@@ -17,6 +17,7 @@ import {
   extractCharacters,
 } from './lib/screenplayUtils';
 import { exportScreenplayPdf } from './lib/pdf/exportScreenplayPdf';
+import { withProjectExportMetadata } from './lib/exportBranding';
 import { triggerScriptPrint } from './lib/printScript';
 import { getElementTypeFromKeyboardEvent } from './lib/screenplayShortcuts';
 import { Header } from './components/Header';
@@ -352,7 +353,7 @@ export default function App() {
   const saveScriptToFileHandle = async (targetHandle: any, doc: ScreenplayDocument) => {
     try {
       const writable = await targetHandle.createWritable();
-      await writable.write(JSON.stringify(doc, null, 2));
+      await writable.write(JSON.stringify(withProjectExportMetadata(doc), null, 2));
       await writable.close();
       setIsDirty(false);
       setLastSavedAt(new Date());
@@ -371,7 +372,7 @@ export default function App() {
   };
 
   const triggerFallbackDownload = (doc: ScreenplayDocument = script) => {
-    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(withProjectExportMetadata(doc), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1129,7 +1130,7 @@ export default function App() {
         onClose={() => setIsProductionScheduleOpen(false)}
         script={script}
         scenes={extractScenes(script.elements)}
-        characters={extractCharacters(script.elements)}
+        characters={extractCharacters(script.elements, script.characterBibles)}
         onChangeScript={handleScriptChange}
         themeConfig={themeConfig}
       />

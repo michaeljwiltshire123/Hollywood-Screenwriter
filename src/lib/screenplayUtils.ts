@@ -1,7 +1,8 @@
-import { ElementType, ScreenplayElement, ScreenplayDocument, SceneInfo, CharacterInfo } from '../types';
+import { ElementType, ScreenplayElement, ScreenplayDocument, SceneInfo, CharacterInfo, CharacterMetadata } from '../types';
 import { Document, Paragraph, TextRun, Packer, HeadingLevel } from 'docx';
 import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
+import { APP_ATTRIBUTION_TEXT, APP_BRAND_NAME } from './exportBranding';
 
 if (typeof window !== 'undefined') {
   pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.mjs`;
@@ -69,6 +70,12 @@ export async function generateDocxExport(script: ScreenplayDocument): Promise<Bl
   });
 
   const doc = new Document({
+    title: script.titlePage?.title || script.title || 'Untitled Screenplay',
+    subject: APP_ATTRIBUTION_TEXT,
+    creator: APP_ATTRIBUTION_TEXT,
+    keywords: `Screenplay, ${APP_BRAND_NAME}`,
+    description: APP_ATTRIBUTION_TEXT,
+    lastModifiedBy: APP_ATTRIBUTION_TEXT,
     sections: [{ children }],
   });
 
@@ -322,7 +329,10 @@ export function extractScenes(elements: ScreenplayElement[]): SceneInfo[] {
 /**
  * Character Bible & Speaking Breakdown
  */
-export function extractCharacters(elements: ScreenplayElement[]): CharacterInfo[] {
+export function extractCharacters(
+  elements: ScreenplayElement[],
+  characterBibles?: Record<string, CharacterMetadata>
+): CharacterInfo[] {
   const charMap: Record<string, { count: number; words: number; firstScene: string }> = {};
   let currentSceneName = 'START';
   let totalDialogueLines = 0;
@@ -348,6 +358,15 @@ export function extractCharacters(elements: ScreenplayElement[]): CharacterInfo[
       }
     }
   });
+
+  if (characterBibles) {
+    Object.keys(characterBibles).forEach((rawName) => {
+      const clean = rawName.trim().toUpperCase().replace(/\s*\(.*?\)\s*/g, '').trim();
+      if (clean && !charMap[clean]) {
+        charMap[clean] = { count: 0, words: 0, firstScene: 'Planned (Not Yet in Script)' };
+      }
+    });
+  }
 
   return Object.entries(charMap)
     .map(([name, data]) => ({

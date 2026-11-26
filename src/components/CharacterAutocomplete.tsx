@@ -26,8 +26,8 @@ export const CharacterAutocomplete: React.FC<CharacterAutocompleteProps> = ({
         </div>
         <span className="text-[9px] text-slate-400 font-normal">Click to insert</span>
       </div>
-      <div className="max-h-40 overflow-y-auto py-1">
-        {characters.slice(0, 6).map((cName, idx) => {
+      <div className="max-h-48 overflow-y-auto py-1">
+        {characters.slice(0, 15).map((cName, idx) => {
           const isHighlighted = idx === selectedIndex;
           return (
             <div

@@ -284,6 +284,7 @@ export interface ReleaseFormItem {
 
 export interface ScreenplayDocument {
   id: string;
+  application?: string;
   title: string;
   author: string;
   description: string;

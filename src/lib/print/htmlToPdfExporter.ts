@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { prepareLogoForExport } from '../../components/production/health_safety/hsLogoHelper';
+import { APP_ATTRIBUTION_TEXT, APP_BRAND_NAME } from '../exportBranding';
 
 async function svgToPngDataUrl(svgEl: SVGElement): Promise<{ dataUrl: string; w: number; h: number } | null> {
   try {
@@ -16,6 +17,7 @@ async function svgToPngDataUrl(svgEl: SVGElement): Promise<{ dataUrl: string; w:
 export async function exportHtmlToPdf(htmlContent: string, title = 'Document'): Promise<void> {
   const isLandscape = /size:\s*[^;]*landscape/i.test(htmlContent);
   const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: isLandscape ? 'landscape' : 'portrait' });
+  doc.setProperties({ title, subject: APP_ATTRIBUTION_TEXT, keywords: APP_BRAND_NAME, creator: APP_ATTRIBUTION_TEXT });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const maxW = pageW - 80;

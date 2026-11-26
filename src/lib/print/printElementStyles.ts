@@ -62,4 +62,17 @@ export const PRINT_ELEMENT_CSS = `
   color: #555555;
   margin-bottom: 12pt;
 }
+
+.script-end-note {
+  font-size: 6.5pt;
+  color: #CCCCCC;
+  text-align: center;
+  margin-top: 10pt;
+  page-break-before: avoid;
+  break-before: avoid;
+}
+
+.script-end-note--right {
+  text-align: right;
+}
 `;

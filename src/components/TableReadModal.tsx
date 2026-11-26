@@ -20,7 +20,7 @@ import { useTableReadPlayback } from './table_read/useTableReadPlayback';
 interface TableReadModalProps { isOpen: boolean; onClose: () => void; script: ScreenplayDocument; themeConfig?: AppThemeConfig; }
 
 export const TableReadModal: React.FC<TableReadModalProps> = ({ isOpen, onClose, script, themeConfig }) => {
-  const characterNames = useMemo(() => extractCharacters(script.elements).map((c) => c.name), [script.elements]);
+  const characterNames = useMemo(() => extractCharacters(script.elements, script.characterBibles).map((c) => c.name), [script.elements, script.characterBibles]);
   const [voices, setVoices] = useState(() => getFilteredVoices());
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined' || !('speechSynthesis' in window)) return;

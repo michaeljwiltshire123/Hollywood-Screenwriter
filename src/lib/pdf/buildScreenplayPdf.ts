@@ -1,14 +1,11 @@
 import { jsPDF } from 'jspdf';
-import { ScreenplayDocument } from '../../types';
+import { ElementType, ScreenplayDocument } from '../../types';
 import { renderPdfTitlePage } from './pdfTitlePage';
 import { getElementRenderConfig } from './pdfElementRenderer';
-import {
-  findSpeakingCharacterForDialogue,
-  getCharacterHighlightColor,
-  hexToRgb,
-} from '../actorHighlighting';
+import { findSpeakingCharacterForDialogue, getCharacterHighlightColor, hexToRgb } from '../actorHighlighting';
 import { extractCharacters } from '../screenplayUtils';
 import { drawPdfDialogueHighlight } from './pdfDialogueHighlighter';
+import { applyPdfMetadata, renderPdfFinalEndNote } from './pdfBranding';
 
 /**
  * Builds a jsPDF document containing the Hollywood Title Page and Script Body
@@ -18,10 +15,10 @@ export function buildScreenplayPdfDocument(
   isActorPdfOverride?: boolean
 ): jsPDF {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+  applyPdfMetadata(doc, script);
   const topMargin = 72;
   const bottomMargin = 72;
-  const pageHeight = 792;
-  const maxUsableY = pageHeight - bottomMargin;
+  const maxUsableY = 792 - bottomMargin;
   const lineHeight = 14;
 
   const isActorMode = isActorPdfOverride ?? Boolean(script.isActorHighlightingActive);
@@ -46,9 +43,11 @@ export function buildScreenplayPdfDocument(
     currentY = topMargin;
   };
 
+  let lastElementType: ElementType | undefined;
   for (let i = 0; i < script.elements.length; i++) {
     const elem = script.elements[i];
     if (!elem.content && elem.type !== 'SCENE HEADING') continue;
+    lastElementType = elem.type;
 
     const config = getElementRenderConfig(elem);
     doc.setFont('courier', config.fontStyle);
@@ -95,5 +94,6 @@ export function buildScreenplayPdfDocument(
     currentY += config.spaceAfter;
   }
 
+  renderPdfFinalEndNote(doc, currentY, lastElementType);
   return doc;
 }

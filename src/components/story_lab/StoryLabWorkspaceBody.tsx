@@ -8,6 +8,7 @@ import { StoryLabGrid } from './StoryLabGrid';
 import { HeroJourneyWorkspace } from './hero_journey/HeroJourneyWorkspace';
 import { useStoryLabState } from './useStoryLabState';
 import { useSubPlotState } from './useSubPlotState';
+import { addCharacterToScript } from '../character_bible/characterAddHelper';
 
 interface StoryLabWorkspaceBodyProps {
   script: ScreenplayDocument; scenes: SceneInfo[]; estimatedMinutes: number;
@@ -38,6 +39,7 @@ export const StoryLabWorkspaceBody: React.FC<StoryLabWorkspaceBodyProps> = ({
         onUpdateCharacterArcs={(characterArcs) => onChangeScript({
           ...script, storyArc: { preset: s.isFiveAct ? '5-Act' : '3-Act', ...script.storyArc, cards: s.cards, audienceEmotion: s.audienceEmotion, subPlots: sp.subPlots, characterArcs },
         })}
+        onAddCharacter={(name) => { const res = addCharacterToScript(script, name); if (res && res.updated !== script) onChangeScript(res.updated); }}
       />
       <StoryLabActionBar
         isFiveAct={s.isFiveAct} hasWritingOnAllThreeActs={s.filledFirstThreeCount >= 3} filledFirstThreeCount={s.filledFirstThreeCount}

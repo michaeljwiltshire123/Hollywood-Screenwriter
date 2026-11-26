@@ -89,10 +89,10 @@ export const ScreenplayEditor: React.FC<ScreenplayEditorProps> = ({
 const DEFAULT_CHARACTERS = ['CHARACTER 1', 'SARAH', 'JOHN', 'MARY', 'ALEX'];
 
   const allCharacterNames = useMemo(() => {
-    const extracted = extractCharacters(elements).map((c) => c.name);
+    const extracted = extractCharacters(elements, script.characterBibles).map((c) => c.name);
     if (extracted.length > 0) return extracted;
     return DEFAULT_CHARACTERS;
-  }, [elements]);
+  }, [elements, script.characterBibles]);
 
   // Slugline Autocomplete & Smart Compose Ghost Text States
   const [sluglineSelectedIndex, setSluglineSelectedIndex] = useState<number>(0);
@@ -839,7 +839,7 @@ const DEFAULT_CHARACTERS = ['CHARACTER 1', 'SARAH', 'JOHN', 'MARY', 'ALEX'];
                   if (!charQuery) return true;
                   const uName = name.toUpperCase();
                   return uName.includes(charQuery) || charQuery.includes(uName);
-                }).slice(0, 6)
+                }).slice(0, 15)
               : [];
 
             // Slugline autocomplete suggestions & Smart Compose Ghost Text
