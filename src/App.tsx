@@ -47,6 +47,11 @@ import { FocusGoalModal } from './components/FocusGoalModal';
 import { FocusSummaryModal } from './components/FocusSummaryModal';
 import { FocusTopBar } from './components/FocusTopBar';
 import { PrintPreviewModal } from './components/PrintPreviewModal';
+import { useLaunchQueue } from './lib/pwa/useLaunchQueue';
+import { OfflineIndicator } from './components/pwa/OfflineIndicator';
+import { LaunchFileConfirmModal } from './components/pwa/LaunchFileConfirmModal';
+import { PWAUpdateBanner } from './components/pwa/PWAUpdateBanner';
+import { SaveFileFallbackModal } from './components/header/SaveFileFallbackModal';
 
 export default function App() {
   const [script, setScript] = useState<ScreenplayDocument>(INITIAL_SAMPLE_SCRIPT);
@@ -70,8 +75,28 @@ export default function App() {
   const [history, setHistory] = useState<ScreenplayDocument[]>([INITIAL_SAMPLE_SCRIPT]);
   const [historyIndex, setHistoryIndex] = useState<number>(0);
   const [isDirty, setIsDirty] = useState<boolean>(false);
+  const isDirtyRef = useRef<boolean>(false);
+  isDirtyRef.current = isDirty;
+  const [pendingLaunchFile, setPendingLaunchFile] = useState<{ handle: any; file: File } | null>(null);
+  const [pendingSaveFallback, setPendingSaveFallback] = useState<{
+    doc: ScreenplayDocument;
+    defaultFileName: string;
+    isIframeBlocked: boolean;
+  } | null>(null);
   const [isFocusMode, setIsFocusMode] = useState<boolean>(false);
   const [editorFont, setEditorFont] = useState<'Courier Prime' | 'Courier New'>('Courier Prime');
+
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--bg-primary', themeConfig.workspaceBackdrop);
+    root.setProperty('--bg-card', themeConfig.sceneCards);
+    root.setProperty('--border-primary', themeConfig.borders);
+    root.setProperty('--text-primary', themeConfig.primaryText);
+    root.setProperty('--text-accent', themeConfig.accentText);
+    root.setProperty('--accent-primary', themeConfig.accentButtons);
+    root.setProperty('--accent-text', '#FFFFFF');
+    root.setProperty('--overlay-bg', themeConfig.isDark ? 'rgba(15, 18, 24, 0.84)' : 'rgba(42, 34, 24, 0.45)');
+  }, [themeConfig]);
 
   // File System Access API handles
   const [fileHandle, setFileHandle] = useState<any>(null);
@@ -371,20 +396,26 @@ export default function App() {
     }
   };
 
-  const triggerFallbackDownload = (doc: ScreenplayDocument = script) => {
+  const triggerFallbackDownload = (doc: ScreenplayDocument = script, customFileName?: string) => {
+    const fileName = customFileName || `${(doc.title || 'screenplay').toLowerCase().replace(/[^a-z0-9]/g, '_')}.screenplay`;
     const blob = new Blob([JSON.stringify(withProjectExportMetadata(doc), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${(doc.title || 'screenplay').toLowerCase().replace(/[^a-z0-9]/g, '_')}.screenplay`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     setIsDirty(false);
     setLastSavedAt(new Date());
-    setImportBannerMessage(`Downloaded "${(doc.title || 'screenplay')}.screenplay".`);
+    setImportBannerMessage(`Saved "${fileName}".`);
     setTimeout(() => setImportBannerMessage(null), 3000);
+  };
+
+  const openSaveFallbackModal = (doc: ScreenplayDocument, isIframeBlocked: boolean) => {
+    const defaultFileName = `${(doc.title || 'screenplay').toLowerCase().replace(/[^a-z0-9]/g, '_')}.screenplay`;
+    setPendingSaveFallback({ doc, defaultFileName, isIframeBlocked });
   };
 
   const saveFileWithPicker = async (doc: ScreenplayDocument = script) => {
@@ -405,19 +436,51 @@ export default function App() {
       } catch (err: any) {
         if (err.name !== 'AbortError') {
           console.error('Save file picker error:', err);
-          if (err.name === 'SecurityError' || err.message?.includes('subframe')) {
-            setImportBannerMessage(`Preview iFrame restricts native file dialogs. Downloaded file. Open app in a new tab for direct disk saving!`);
-            setTimeout(() => setImportBannerMessage(null), 6000);
-          }
-          triggerFallbackDownload(doc);
+          const isIframeBlocked = err.name === 'SecurityError' || !!err.message?.includes('subframe');
+          openSaveFallbackModal(doc, isIframeBlocked);
         }
         return false;
       }
     } else {
-      triggerFallbackDownload(doc);
-      return true;
+      openSaveFallbackModal(doc, false);
+      return false;
     }
   };
+
+  const openFileWithHandle = async (handle: any, file: File) => {
+    const loadedDoc = await processImportedFile(file);
+    setScript(loadedDoc);
+    if (loadedDoc.elements && loadedDoc.elements[0]) {
+      setActiveElementId(loadedDoc.elements[0].id);
+      setActiveType(loadedDoc.elements[0].type);
+    }
+    setHistory([loadedDoc]);
+    setHistoryIndex(0);
+    setFileHandle(handle);
+    setLinkedFileName(handle?.name || file.name);
+    try {
+      localStorage.setItem('screenwriter_linked_filename', handle?.name || file.name);
+    } catch (e) {}
+    setIsDirty(false);
+    setLastSavedAt(new Date());
+
+    const fileNameLower = file.name.toLowerCase();
+    if (!fileNameLower.endsWith('.screenplay') && !fileNameLower.endsWith('.json')) {
+      setIsTitlePageOpen(true);
+      setImportBannerMessage(`Story "${loadedDoc.title}" imported! Confirm Title Page details.`);
+    } else {
+      setImportBannerMessage(`Opened project "${loadedDoc.title}" (${handle?.name || file.name}).`);
+      setTimeout(() => setImportBannerMessage(null), 4000);
+    }
+  };
+
+  useLaunchQueue(async (handle, file) => {
+    if (isDirtyRef.current) {
+      setPendingLaunchFile({ handle, file });
+      return;
+    }
+    await openFileWithHandle(handle, file);
+  });
 
   const loadNativeFile = async () => {
     if ('showOpenFilePicker' in window) {
@@ -438,31 +501,7 @@ export default function App() {
         };
         const [handle] = await (window as any).showOpenFilePicker(options);
         const file = await handle.getFile();
-        const loadedDoc = await processImportedFile(file);
-
-        setScript(loadedDoc);
-        if (loadedDoc.elements && loadedDoc.elements[0]) {
-          setActiveElementId(loadedDoc.elements[0].id);
-          setActiveType(loadedDoc.elements[0].type);
-        }
-        setHistory([loadedDoc]);
-        setHistoryIndex(0);
-        setFileHandle(handle);
-        setLinkedFileName(handle.name);
-        try {
-          localStorage.setItem('screenwriter_linked_filename', handle.name);
-        } catch (e) {}
-        setIsDirty(false);
-        setLastSavedAt(new Date());
-
-        const fileNameLower = file.name.toLowerCase();
-        if (!fileNameLower.endsWith('.screenplay') && !fileNameLower.endsWith('.json')) {
-          setIsTitlePageOpen(true);
-          setImportBannerMessage(`Story "${loadedDoc.title}" imported! Confirm Title Page details.`);
-        } else {
-          setImportBannerMessage(`Opened project "${loadedDoc.title}" (${handle.name}).`);
-          setTimeout(() => setImportBannerMessage(null), 4000);
-        }
+        await openFileWithHandle(handle, file);
       } catch (err: any) {
         if (err.name !== 'AbortError') {
           console.error('Open file error:', err);
@@ -1161,6 +1200,39 @@ export default function App() {
       />
 
       <PrintPreviewModal themeConfig={themeConfig} />
+      <OfflineIndicator themeConfig={themeConfig} />
+      <PWAUpdateBanner />
+      <LaunchFileConfirmModal
+        fileName={pendingLaunchFile?.file.name || null}
+        onSaveAndOpen={async () => {
+          const target = pendingLaunchFile;
+          if (!target) return;
+          setPendingLaunchFile(null);
+          await handleSaveProject();
+          await openFileWithHandle(target.handle, target.file);
+        }}
+        onDiscardAndOpen={async () => {
+          const target = pendingLaunchFile;
+          if (!target) return;
+          setPendingLaunchFile(null);
+          await openFileWithHandle(target.handle, target.file);
+        }}
+        onCancel={() => setPendingLaunchFile(null)}
+      />
+      <SaveFileFallbackModal
+        isOpen={!!pendingSaveFallback}
+        defaultFileName={pendingSaveFallback?.defaultFileName || 'screenplay.screenplay'}
+        isIframeBlocked={!!pendingSaveFallback?.isIframeBlocked}
+        onConfirm={(chosenFileName) => {
+          const target = pendingSaveFallback;
+          setPendingSaveFallback(null);
+          if (target) {
+            triggerFallbackDownload(target.doc, chosenFileName);
+          }
+        }}
+        onCancel={() => setPendingSaveFallback(null)}
+        themeConfig={themeConfig}
+      />
     </div>
   );
 }

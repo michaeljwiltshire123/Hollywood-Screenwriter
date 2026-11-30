@@ -2,10 +2,11 @@ import { ElementType, ScreenplayElement, ScreenplayDocument, SceneInfo, Characte
 import { Document, Paragraph, TextRun, Packer, HeadingLevel } from 'docx';
 import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { APP_ATTRIBUTION_TEXT, APP_BRAND_NAME } from './exportBranding';
 
 if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.mjs`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 }
 
 /**

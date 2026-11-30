@@ -6,6 +6,8 @@ import { UndoRedoGroup } from './UndoRedoGroup';
 import { ThemeDropdownButton } from './ThemeDropdownButton';
 import { QuickSaveButton } from './QuickSaveButton';
 import { MainBarQuickActions } from './MainBarQuickActions';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { usePWAInstall } from '../../lib/pwa/usePWAInstall';
 
 export const HeaderActionButtons: React.FC<HeaderProps> = ({
   isFocusMode,
@@ -24,6 +26,7 @@ export const HeaderActionButtons: React.FC<HeaderProps> = ({
   onSetPomodoroMinutes,
   onOpenTableRead,
   onOpenHistoryModal,
+  onOpenSettingsModal,
   currentThemePreset,
   onSelectThemePreset,
   onCustomPaperColor,
@@ -33,6 +36,7 @@ export const HeaderActionButtons: React.FC<HeaderProps> = ({
   themeConfig,
 }) => {
   const accent = themeConfig?.accentButtons || '#8C6239';
+  const pwaInstall = usePWAInstall();
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -81,10 +85,12 @@ export const HeaderActionButtons: React.FC<HeaderProps> = ({
       />
       {!isFocusMode && (
         <>
+          <PWAInstallButton themeConfig={themeConfig} variant="header" installState={pwaInstall} />
           <QuickSaveButton onSave={onSave} isDirty={isDirty} themeConfig={themeConfig} />
           <MainBarQuickActions
             onOpenTableRead={onOpenTableRead}
             onOpenHistoryModal={onOpenHistoryModal}
+            onOpenSettingsModal={onOpenSettingsModal}
             themeConfig={themeConfig}
           />
         </>

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+:root {
+  --bg-primary: #FDFBF7;
+  --bg-card: #F4ECE0;
+  --border-primary: #E4D3B9;
+  --text-primary: #433422;
+  --text-accent: #8C6239;
+  --accent-primary: #8C6239;
+  --accent-text: #FFFFFF;
+  --overlay-bg: rgba(42, 34, 24, 0.45);
+}
+
 @layer utilities {
   /* Hide scrollbars for toolbar overflow */
   .no-scrollbar::-webkit-scrollbar {

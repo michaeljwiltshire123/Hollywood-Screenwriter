@@ -1,7 +1,8 @@
 import React from 'react';
-import { X, Type, Sliders } from 'lucide-react';
+import { X, Type, Sliders, Download } from 'lucide-react';
 import { AppThemeConfig } from '../lib/themePresets';
 import { getModalTheme } from '../lib/modalTheme';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -52,6 +53,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="p-4 border rounded-lg space-y-3" style={m.cardStyle}>
+            <div className="flex items-center gap-2 font-bold">
+              <Download className="w-4 h-4" style={m.accentStyle} />
+              <span>Offline App & Installation</span>
+            </div>
+            <p className="text-[11px] leading-relaxed" style={m.mutedStyle}>
+              Install Screenwriter Pro on your device to write offline and open .screenplay files directly.
+            </p>
+            <PWAInstallButton themeConfig={themeConfig} variant="settings" />
           </div>
 
           <div className="pt-3 flex items-center justify-end border-t" style={m.borderStyle}>

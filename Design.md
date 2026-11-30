@@ -22,7 +22,8 @@
 - `src/lib/print/printPageStyles.ts`: Page size, 1-inch margins, Courier font, and title page centering layout.
 - `src/lib/print/printElementStyles.ts`: Screenplay element indentation, margins, dialogue widths, and orphan prevention rules.
 - `src/components/header/ImportProjectMenu.tsx`: Open file, import script, new blank script, and sample loader.
-- `src/components/header/MainBarQuickActions.tsx`: Main bar quick buttons for Table Read, Revision History, and Title Page.
+- `src/components/header/MainBarQuickActions.tsx`: Main bar quick buttons for Table Read, Revision History, and Settings.
+- `src/components/header/SaveFileFallbackModal.tsx`: Theme-matched "Save Screenplay As" filename modal triggered when native folder pickers are blocked by preview iframes or unsupported browsers (<100 lines).
 - `src/components/header/ThemeDropdownButton.tsx`: Theme switcher dropdown offering Vintage, Charcoal, Eucalyptus presets and Paper/Text colour pickers.
 - `src/components/header/ThemeColorPickers.tsx`: Native colour picker controls for customising script paper background and script text colour independently.
 - `src/lib/themePresets.ts`: Theme preset definitions (Vintage, Charcoal, Eucalyptus), luminance helpers, and `resolveThemeConfig` mapper.
@@ -266,5 +267,18 @@
   * Arcade: `BlockStackerGame.tsx`, `blockStackerRender.ts`, `BubbleWrapGame.tsx`, `bubbleWrapShapes.ts`, `bubbleWrapRenderer.ts`, `bubbleSpriteCache.ts`, `TargetTapGame.tsx`, `targetTapRender.ts`, `MarbleMazeGame.tsx`, `marbleMazeGen.ts`.
   * Word & Trivia: `WordUnscrambleGame.tsx`, `wordUnscrambleData.ts`, `WordSearchGame.tsx`, `wordSearchGen.ts`, `scriptWordHarvester.ts`, `wordCooldownTracker.ts`, `TriviaBlitzGame.tsx`, `triviaData.ts`, `EmojiPlotterGame.tsx`, `emojiMoviesData.ts`, `emojiFuzzyMatch.ts` (backed by `src/data/break_words/wordBank.json`, lazy-loaded 558-question `src/data/break_words/triviaBank.json`, and lazy-loaded 1,070-title `src/data/break_words/emojiMediaBank.json`).
   * Logic & Puzzle: `SlidingPuzzleGame.tsx`, `slidingPosterArt.ts`, `MemoryMatchGame.tsx`, `MiniSudokuGame.tsx`, `SudokuBoardGrid.tsx`, `miniSudokuGen.ts`, `SimonSaysGame.tsx`.
+- `src/lib/pwa/`: Progressive Web App hooks (<100 lines per file):
+  * `usePWAInstall.ts`: Handles Chromium `beforeinstallprompt`, standalone detection, and iOS install state.
+  * `useOnlineStatus.ts`: Tracks `navigator.onLine` network status for offline writing feedback.
+  * `useLaunchQueue.ts`: Consumes `window.launchQueue` file handles so double-clicking `.screenplay` files launches straight into the editor.
+  * `usePWAUpdate.ts`: Prompt-mode service worker registrar with periodic and focus-triggered deployment checks for one-click reload updates.
+  * `reelIconFallback.ts`: SVG and Canvas gold film reel icon fallback protecting browser tab and shortcut icons.
+- `src/components/pwa/`: Progressive Web App UI components (<100 lines per file):
+  * `PWAInstallButton.tsx`: Dynamic CSS-variable-styled "Install App" button in header and Settings modal, with interactive installation guidance modal.
+  * `PWAInstallGuideModal.tsx`: Theme-variable modal explaining standalone/GitHub Pages desktop installation and iOS Add to Home Screen steps (<100 lines).
+  * `OfflineIndicator.tsx`: Subtle offline status badge styled with active CSS theme variables informing writers that local device storage is active.
+  * `LaunchFileConfirmModal.tsx`: Theme-variable confirmation dialog protecting unsaved script edits when double-clicking a `.screenplay` file from OS desktop.
+  * `PWAUpdateBanner.tsx`: Subtle CSS-variable-styled update toast ("New update ready — Refresh to update") with one-click reload.
+- `public/`: Standard PWA manifest (`manifest.json` with ReelDraft name, `./` start_url, and `.screenplay` file handler) and gold film reel platform icon assets (`icon.svg`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon.ico`, `favicon.icns`).
 - `scripts/verify-db.js`: Verification script ensuring IndexedDB schema, store names, and backup keys align.
 
